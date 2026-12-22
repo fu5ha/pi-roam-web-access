@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "fu5ha.web-access",
+	"version": "0.1.0",
+	"title": "Web access",
+	"description": "Web search and page reading for agents, run by pi-web-access on the machine they work on.",
+	"requires": ["pi.harness", "pi.environments"]
+}

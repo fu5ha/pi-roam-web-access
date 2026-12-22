@@ -1,0 +1,249 @@
+{
+	"version": "0.49.0",
+	"tools": [
+		{
+			"name": "web_search",
+			"description": "Search the web for sources or answers. Full results are stored for retrieval with get_search_content by responseId. Prefer 2-4 varied queries.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"queries": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Preferred; run concurrently; vary the angle"
+					},
+					"query": {
+						"type": "string"
+					},
+					"objective": {
+						"type": "string",
+						"maxLength": 4096,
+						"description": "Goal; Exa API, Parallel"
+					},
+					"numResults": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 20,
+						"description": "Default 5"
+					},
+					"includeContent": {
+						"type": "boolean",
+						"description": "Also fetch full page content"
+					},
+					"recencyFilter": {
+						"type": "string",
+						"enum": [
+							"day",
+							"week",
+							"month",
+							"year"
+						]
+					},
+					"domainFilter": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Prefix - to exclude"
+					},
+					"category": {
+						"type": "string",
+						"description": "Exa only, e.g. news"
+					},
+					"provider": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "array",
+								"items": {
+									"type": "string"
+								},
+								"minItems": 1
+							}
+						],
+						"description": "auto, all, a name, or a list of names searched together; omit for the configured default."
+					},
+					"proxy": {
+						"type": "string",
+						"description": "Proxy URL; omit by default; \"\" forces direct"
+					}
+				},
+				"additionalProperties": false
+			}
+		},
+		{
+			"name": "fetch_content",
+			"description": "Fetch web pages, PDFs, and GitHub repos. Full content is stored for retrieval with get_search_content by responseId.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"url": {
+						"type": "string"
+					},
+					"urls": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"mode": {
+						"type": "string",
+						"enum": [
+							"readable",
+							"raw"
+						],
+						"description": "readable (default): main text as markdown; raw: exact text body, direct HTTP only; no forceClone"
+					},
+					"forceClone": {
+						"type": "boolean",
+						"description": "Clone GitHub repos over the size limit"
+					},
+					"proxy": {
+						"type": "string",
+						"description": "Proxy URL; omit by default; \"\" forces direct"
+					}
+				},
+				"additionalProperties": false
+			}
+		},
+		{
+			"name": "get_search_content",
+			"description": "Page through or search stored content from web_search, source_check, or fetch_content by responseId.",
+			"inputSchema": {
+				"type": "object",
+				"required": [
+					"responseId"
+				],
+				"properties": {
+					"responseId": {
+						"type": "string"
+					},
+					"query": {
+						"type": "string"
+					},
+					"queryIndex": {
+						"type": "integer",
+						"minimum": 0
+					},
+					"url": {
+						"type": "string"
+					},
+					"urlIndex": {
+						"type": "integer",
+						"minimum": 0
+					},
+					"offset": {
+						"type": "integer",
+						"minimum": 0
+					},
+					"limit": {
+						"type": "integer",
+						"minimum": 1,
+						"description": "Characters to return; values above the configured maximum are rejected, so omit it for the largest page"
+					},
+					"findText": {
+						"anyOf": [
+							{
+								"type": "string",
+								"minLength": 1,
+								"maxLength": 500
+							},
+							{
+								"type": "array",
+								"items": {
+									"type": "string",
+									"minLength": 1,
+									"maxLength": 500
+								},
+								"maxItems": 10
+							}
+						],
+						"description": "Find passages instead of paging"
+					},
+					"findMode": {
+						"type": "string",
+						"enum": [
+							"exact",
+							"case-insensitive",
+							"fuzzy"
+						]
+					}
+				},
+				"additionalProperties": false
+			}
+		},
+		{
+			"name": "source_check",
+			"description": "Gather cited web passages about a claim for manual review.",
+			"inputSchema": {
+				"type": "object",
+				"required": [
+					"claim"
+				],
+				"properties": {
+					"claim": {
+						"type": "string",
+						"description": "Assertion to check"
+					},
+					"queries": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Default: the claim"
+					},
+					"numResults": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 20,
+						"description": "Default 5"
+					},
+					"fetchContent": {
+						"type": "boolean",
+						"description": "Fetch top 5 pages for exact passages"
+					},
+					"recencyFilter": {
+						"type": "string",
+						"enum": [
+							"day",
+							"week",
+							"month",
+							"year"
+						]
+					},
+					"domainFilter": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Prefix - to exclude"
+					},
+					"provider": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "array",
+								"items": {
+									"type": "string"
+								},
+								"minItems": 1
+							}
+						],
+						"description": "auto, all, a name, or a list of names searched together; omit for the configured default."
+					},
+					"proxy": {
+						"type": "string",
+						"description": "Proxy URL; omit by default; \"\" forces direct"
+					}
+				},
+				"additionalProperties": false
+			}
+		}
+	]
+}
