@@ -15,7 +15,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
-          node-version: 26
+          node-version-file: package.json
       - run: npm run update
       - id: changes
         run: git diff --quiet || echo "found=true" >> "$GITHUB_OUTPUT"
@@ -28,4 +28,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "Update pi-web-access to $(jq -r .version upstream.json)"
-          git push "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:main
+          git push "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" "HEAD:$GITHUB_REF"
